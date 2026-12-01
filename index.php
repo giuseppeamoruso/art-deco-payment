@@ -1,3 +1,19 @@
+<?php
+// Il sito ufficiale è https://artdecoparrucchieri.it: chi apre la home
+// dall'indirizzo tecnico di Railway (o da www.) viene portato lì.
+// SOLO la home e SOLO richieste GET da browser: le pagine dei pagamenti
+// (notify.php, success.php, error.php, init_payment.php, verify_payment.php)
+// NON passano da qui e restano sull'indirizzo Railway, perché UniCredit le
+// chiama su quell'indirizzo (vedi BASE_URL in config.php).
+// 302 = temporaneo: quando il dominio è confermato si può passare a 301.
+$host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+$isRailway = substr($host, -strlen('.up.railway.app')) === '.up.railway.app';
+$isWww = strpos($host, 'www.') === 0;
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($isRailway || $isWww)) {
+    header('Location: https://artdecoparrucchieri.it' . ($_SERVER['REQUEST_URI'] ?? '/'), true, 302);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
